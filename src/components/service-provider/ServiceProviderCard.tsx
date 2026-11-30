@@ -2,7 +2,7 @@ import { Badge } from '../ui/badge'
 import { currencyFormatter, formatSpaceToString } from '@/utils/format'
 import defaultImage from '../../assets/images/profile.jpg'
 import { Link } from 'react-router-dom'
-import { Briefcase } from 'lucide-react'
+import { ArrowRight, Briefcase } from 'lucide-react'
 import AddToFavoriteButton from '../buttons/AddToFavoriteButton'
 import type { Provider, UserType } from '@/types/user.types'
 import { useSelector } from 'react-redux'
@@ -32,7 +32,8 @@ export default function ServiceProviderCard({
           className="inline-flex items-center gap-1.5 bg-primary text-white text-xs font-semibold px-3 py-1.5 rounded-md shadow-sm hover:bg-primary/90 transition-colors"
         >
           <Briefcase className="w-3.5 h-3.5" />
-          Hire Now
+          Hire now
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
         <div className="bg-white/80 backdrop-blur-sm p-1.5 border border-slate-100 shadow-sm">
           <AddToFavoriteButton
@@ -94,16 +95,6 @@ export default function ServiceProviderCard({
                   {formatSpaceToString(professional_title)}
                 </Badge>
               </div>
-              {userType === 'customer' && (
-                <button
-                  type="button"
-                  disabled
-                  title="Follow actions are not available until the follow API is enabled"
-                  className="w-max rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary disabled:cursor-not-allowed"
-                >
-                  + Follow
-                </button>
-              )}
             </div>
 
             <Link

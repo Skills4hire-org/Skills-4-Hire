@@ -10,23 +10,29 @@ import ProfileImage from '@/components/global/ProfileImage'
 import { Button } from '@/components/ui/button'
 import { useCreateConversation } from '@/hooks/useChats'
 import { useUserPosts } from '@/hooks/usePosts'
+import { useMyProfile, useUserProfile } from '@/hooks/useUsers'
+import CustomerProfileForm from '@/components/form/CustomerProfileForm'
 import type { Post } from '@/types/post.types'
 import type { UserType } from '@/types/user.types'
 import { currencyFormatter } from '@/utils/format'
 
 export default function CustomerProfile() {
-  const { id } = useParams()
+  const { id: routeId } = useParams()
   const navigate = useNavigate()
-  const { data, isLoading, isError, refetch } = useUserPosts({ id })
   const { user_data: viewer, userType }: { user_data: { user_id: string } | null; userType: UserType } = useSelector((state: any) => state.userState)
+  const id = routeId ?? viewer?.user_id
+  const ownProfile = viewer?.user_id === id
+  const { data: ownData, isLoading: ownProfileLoading } = useMyProfile()
+  const { data: publicData, isLoading: publicProfileLoading } = useUserProfile({ id: ownProfile ? undefined : id })
+  const { data, isLoading, isError, refetch } = useUserPosts({ id })
   const { mutate: createConversation, isPending } = useCreateConversation()
   const posts: Post[] = data?.pages.flatMap((page) => page?.results ?? []) ?? []
   const profilePost = posts.find((post) => post.user?.user_id === id) ?? posts[0]
-  const customer = profilePost?.user
+  const customer = ownProfile ? ownData?.user : publicData?.user ?? profilePost?.user
   const name = customer?.profile?.display_name || `${customer?.first_name ?? ''} ${customer?.last_name ?? ''}`.trim() || 'Customer'
   const location = [customer?.profile?.city, customer?.profile?.state].filter(Boolean).join(', ')
   const hireRequests = useMemo(() => posts.filter((post) => post.post_type === 'JOB'), [posts])
-  const ownProfile = viewer?.user_id === id
+  const profileLoading = isLoading || (ownProfile ? ownProfileLoading : publicProfileLoading)
 
   const messageCustomer = () => {
     if (!id) return
@@ -43,8 +49,8 @@ export default function CustomerProfile() {
   return (
     <div className="mx-auto max-w-3xl pb-10 lg:ml-17 max-[1023px]:min-[768px]:ml-17 pt-5">
       <Container>
-        <Link to={`/${userType ?? 'customer'}/network`} className="mb-4 inline-block text-sm font-medium text-primary hover:underline">← Back to network</Link>
-        {isLoading ? <div className="h-32"><Loading /></div> : isError ? (
+        <Link to={ownProfile ? '/customer/home' : `/${userType ?? 'customer'}/network`} className="mb-4 inline-block text-sm font-medium text-primary hover:underline">← {ownProfile ? 'Back to home' : 'Back to network'}</Link>
+        {profileLoading ? <div className="h-32"><Loading /></div> : isError && !ownProfile && !publicData ? (
           <Error text="Could not load this customer profile" buttonFunc={refetch} />
         ) : !customer ? (
           <div className="rounded-xl border bg-white p-8 text-center text-gray-600">
@@ -64,7 +70,7 @@ export default function CustomerProfile() {
 
             <section className="space-y-2">
               <h2 className="text-lg font-semibold">About</h2>
-              <p className="text-gray-600">{profilePost?.post_content || 'This customer has not added an about section yet.'}</p>
+              <p className="text-gray-600">{(ownProfile ? ownData?.overview : publicData?.overview) || 'This customer has not added an about section yet.'}</p>
             </section>
 
             <section className="space-y-2">
@@ -97,7 +103,12 @@ export default function CustomerProfile() {
               )) : <p className="text-sm text-gray-500">No recent posts to show.</p>}
             </section>
 
-            {!ownProfile && <div className="flex gap-3 pt-2">
+            {ownProfile ? (
+              <details className="rounded-lg border border-gray-200 p-4">
+                <summary className="cursor-pointer font-semibold text-primary">Edit personal details</summary>
+                <div className="mt-4"><CustomerProfileForm /></div>
+              </details>
+            ) : <div className="flex gap-3 pt-2">
               <Button type="button" disabled className="flex-1">+ Follow</Button>
               <Button type="button" variant="outline" className="flex-1" onClick={messageCustomer} disabled={isPending}>
                 <MessageCircle className="mr-2 size-4" />Message

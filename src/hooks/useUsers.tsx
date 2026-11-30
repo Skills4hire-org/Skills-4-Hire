@@ -12,6 +12,7 @@ import {
   getProviderDetails,
   getProviders,
   getUserGallery,
+  getUserProfile,
   getUserServices,
   updateCoverPhoto,
   updateMyProfile,
@@ -213,6 +214,14 @@ export const useProfileDetails = ({ id }: { id?: string }) => {
   })
   return queryData
 }
+
+export const useUserProfile = ({ id }: { id?: string }) =>
+  useQuery({
+    queryKey: ['public-profile', id],
+    queryFn: () => getUserProfile(id),
+    enabled: Boolean(id),
+    retry: 1,
+  })
 
 export const useUpdateCoverPhoto = () => {
   const updateCoverPhotoAction = async (data: {

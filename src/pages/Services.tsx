@@ -11,40 +11,14 @@ import type { Provider } from '@/types/user.types'
 import { useFavourites } from '@/hooks/useFavourites'
 import type { Favorite } from '@/types/favourites.type'
 import { vocationalCategories, digitalCategories } from '@/data/staticServices'
-import type { ServiceCategory } from '@/data/staticServices'
-import { ImageIcon } from 'lucide-react'
-import { useState } from 'react'
+import ProfessionalSectionTabs from '@/components/global/ProfessionalSectionTabs'
+import ServiceCategoryCard from '@/components/services/ServiceCategoryCard'
 
 // Show a mixed preview: first 3 vocational + first 3 digital
 const previewCategories = [
   ...vocationalCategories.slice(0, 3),
   ...digitalCategories.slice(0, 3),
 ]
-
-function PreviewCard({ id, name, image, roles }: ServiceCategory) {
-  const [imgError, setImgError] = useState(false)
-  return (
-    <Link to={`/customer/services/available-services/${id}`} className="block h-full">
-      <div className="bg-white border border-neutral-100 rounded-2xl p-3 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full min-h-[160px]">
-        <div>
-          <h3 className="text-neutral-900 font-bold text-xs sm:text-sm capitalize line-clamp-2 mb-1 leading-snug">
-            {name}
-          </h3>
-          <p className="text-xs text-neutral-400 mb-2">{roles.length} categor{roles.length === 1 ? 'y' : 'ies'}</p>
-        </div>
-        <figure className="relative w-full aspect-square rounded-xl overflow-hidden bg-neutral-50 border border-neutral-100 flex items-center justify-center">
-          {image && !imgError ? (
-            <img src={image} alt={name} className="rounded-xl object-cover w-full h-full" loading="lazy" onError={() => setImgError(true)} />
-          ) : (
-            <div className="flex items-center justify-center w-full h-full">
-              <ImageIcon className="w-7 h-7 text-neutral-300" />
-            </div>
-          )}
-        </figure>
-      </div>
-    </Link>
-  )
-}
 
 export default function Services() {
   const {
@@ -85,6 +59,9 @@ export default function Services() {
 
   return (
     <div className="space-y-2 md:space-y-6 lg:ml-17 max-[1023px]:min-[768px]:ml-17 pt-7">
+      <Container className="bg-white p-0">
+        <ProfessionalSectionTabs />
+      </Container>
       <Container>
         <div className="space-y-4 md:space-y-6">
           <div>
@@ -121,9 +98,9 @@ export default function Services() {
               {previewCategories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="flex-none w-[160px] md:w-[200px] snap-start"
+                  className="flex-none w-[260px] md:w-[310px] snap-start"
                 >
-                  <PreviewCard {...cat} />
+                  <ServiceCategoryCard {...cat} />
                 </div>
               ))}
             </div>
@@ -163,6 +140,7 @@ export default function Services() {
                           provider={professional}
                           providerIDs={providersID}
                           favouriteID={favoriteID[0]}
+                          showFollow={false}
                         />
                       )
                     })}

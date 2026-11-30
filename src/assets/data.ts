@@ -437,13 +437,18 @@ export const nigerianBanks = [
 
 export const customerHomeNavLinks = [
   {
-    url: '/customer/services',
-    label: 'Services',
+    url: '/customer/home/posts',
+    label: 'For You',
     hasNotification: false,
   },
   {
     url: '/customer/network',
     label: 'Network',
+    hasNotification: false,
+  },
+  {
+    url: '/customer/home/my-offers',
+    label: 'Your Offers',
     hasNotification: false,
   },
 ]

@@ -9,6 +9,7 @@ import { useHireRequests } from '@/hooks/usePosts'
 import type { RootState } from '@/store'
 import type { Provider, UserType } from '@/types/user.types'
 import type { Post } from '@/types/post.types'
+import NetworkProfessionalCard from '@/components/service-provider/NetworkProfessionalCard'
 
 function SuggestedProfessionals() {
   const {
@@ -39,12 +40,12 @@ function SuggestedProfessionals() {
             No suggested professionals available right now.
           </p>
         ) : (
-          <div className="space-y-3">
+          <div className="divide-y divide-gray-100">
             {suggestedProfessionals.map((provider) => (
               <Link
                 key={provider.provider_id}
                 to={`/customer/professionals/${provider.provider_id}`}
-                className="flex items-center gap-3"
+                className="hidden"
               >
                 <img
                   src={
@@ -66,6 +67,14 @@ function SuggestedProfessionals() {
                   </div>
                 </div>
               </Link>
+            ))}
+            {suggestedProfessionals.map((provider) => (
+              <NetworkProfessionalCard
+                key={`network-${provider.provider_id}`}
+                provider={provider}
+                showFollow={false}
+                showFavorite={false}
+              />
             ))}
           </div>
         )}

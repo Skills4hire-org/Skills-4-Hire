@@ -7,6 +7,7 @@ import {
   Pencil,
   Trash2,
   Send,
+  ArrowRight,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import ProfileImage from '@/components/global/ProfileImage'
@@ -272,6 +273,14 @@ export default function PostCard({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+        )}
+        {!isOwner && userType === 'customer' && provider_id && (
+          <Link
+            to={`/customer/professionals/${provider_id}/booking`}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 md:text-sm"
+          >
+            Hire now <ArrowRight className="size-3.5" />
+          </Link>
         )}
       </div>
       <div>
