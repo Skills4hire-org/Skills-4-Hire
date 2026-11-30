@@ -1164,12 +1164,6 @@ export const faqData = {
   ],
 }
 
-export const mockWalletData = {
-  userName: 'John Doe',
-  balance: 150500.0,
-  currency: '₦',
-}
-
 export const blogPosts = [
   {
     tag: 'articles',

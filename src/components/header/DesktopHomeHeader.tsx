@@ -1,4 +1,4 @@
-import { Bell, MessageSquareMore } from 'lucide-react'
+import { Bell, MessageSquareMore, Search } from 'lucide-react'
 import RecentNotification from '../global/RecentNotification'
 import ProfileImage from '../global/ProfileImage'
 import SearchBar from '../global/SearchBar'
@@ -35,15 +35,26 @@ export default function DesktopHomeHeader() {
   return (
     <header className="hidden md:block py-4">
       <div className="flex items-center justify-between gap-8">
-        <div className="flex-1 items-center max-w-4xl rounded-lg">
-          <SearchBar
-            placeholder={searchPlaceholder}
-            maxWidth="max-w-md"
-            value={searchQuery}
-            onSubmit={handleSearchQuery}
-            setSearchQuery={setSearchQuery}
-          />
-        </div>
+        {userType === 'customer' ? (
+          <div className="flex-1 items-center max-w-4xl rounded-lg">
+            <SearchBar
+              placeholder={searchPlaceholder}
+              maxWidth="max-w-md"
+              value={searchQuery}
+              onSubmit={handleSearchQuery}
+              setSearchQuery={setSearchQuery}
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            aria-label="Search"
+            onClick={() => navigate('/professional/search')}
+            className="rounded-full p-2 text-slate-700 hover:bg-slate-100"
+          >
+            <Search className="size-6" />
+          </button>
+        )}
         <div className="flex items-center gap-4">
           <Link to={`/${userType}/notification`}>
             <RecentNotification icon={Bell} count={unreadCount} />

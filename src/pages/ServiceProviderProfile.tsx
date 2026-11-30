@@ -8,12 +8,14 @@ import ServiceProviderServices from '@/components/service-provider/ServiceProvid
 import ServiceProviderTab from '@/components/service-provider/ServiceProviderTab'
 import { Button } from '@/components/ui/button'
 import { useCreateConversation } from '@/hooks/useChats'
-import { useProfileDetails } from '@/hooks/useUsers'
-import type { Profile } from '@/types/user.types'
+import { useAllProviders, useProfileDetails } from '@/hooks/useUsers'
+import type { Profile, Provider } from '@/types/user.types'
 import type { UserType } from '@/utils/types'
 import { useSelector } from 'react-redux'
 import { toast } from 'sonner'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useFavourites } from '@/hooks/useFavourites'
+import NetworkProfessionalCard from '@/components/service-provider/NetworkProfessionalCard'
 
 export default function ServiceProviderProfile() {
   const { id } = useParams()
@@ -23,6 +25,31 @@ export default function ServiceProviderProfile() {
   const { userType }: { userType: UserType } = useSelector(
     (state: any) => state.userState,
   )
+  const { data: providerData } = useAllProviders({
+    enabled: userType === 'customer',
+  })
+  const { data: favoritesData } = useFavourites({
+    enabled: userType === 'customer',
+  })
+  const providers: Provider[] = providerData?.pages
+    .flatMap((page) => page?.results ?? [])
+    .filter((provider) => provider.provider_id !== id)
+    .slice(0, 3) ?? []
+  const favorites = favoritesData?.pages.flatMap(
+    (page) => page?.data?.results ?? page?.results ?? [],
+  ) ?? []
+  const favoriteProviders = favorites.flatMap(
+    (favorite) => favorite?.providers ?? [],
+  )
+  const favoriteProviderIDs = favoriteProviders.map(
+    (provider) => provider.provider_id,
+  )
+  const favoriteID = favorites[0]?.favourite_id
+  const hasAbout = Boolean(profile?.overview?.trim())
+  const hasPosts = Boolean(profile?.posts?.length)
+  const hasServices = Boolean(profile?.services?.length)
+  const hasGallery = Boolean(profile?.gallary?.length)
+  const hasProfileActivity = hasAbout || hasPosts || hasServices || hasGallery
   const { mutate: createConversation, isPending } = useCreateConversation()
   const handleProfileFetchingError = () => {
     refetch()
@@ -75,46 +102,77 @@ export default function ServiceProviderProfile() {
             ) : (
               <div className="-mt-2 md:-mt-6">
                 <ServiceProviderOverview profile={profile} />
-                <>
-                  <Container className="border-b-8 py-2 md:py-4 relative">
-                    <ServiceProviderTab
-                      about={profile?.overview}
-                      gallery={profile?.gallary}
-                      user_id={profile?.user?.user_id}
-                    />
-                  </Container>
-                  <Container className="border-b-8 py-2 md:py-4 relative">
-                    <ServiceProviderActivity
-                      posts={profile?.posts}
-                      comments={profile?.comments}
-                      media={profile?.media}
-                      user_id={profile?.user?.user_id}
-                    />
-                  </Container>
-                  {profile?.services && (
-                    <Container className="border-b-8 pt-2 pb-4 md:py-4 relative">
-                      <ServiceProviderServices
-                        services={profile?.services}
-                        user_id={id}
-                        profession={profile?.professional_title}
-                      />
-                    </Container>
-                  )}
-                  <div className="flex items-center justify-center gap-8 md:gap-10 fixed left-1/2 -translate-x-1/2 bottom-16 md:bottom-4 md:ml-[6rem] z-50">
-                    <Button
-                      className="bg-green-700 rounded-sm hover:bg-green-700/80 w-30"
-                      onClick={handleMessageMe}
-                      disabled={isPending}
-                    >
-                      Message Me
-                    </Button>
-                    {userType == 'customer' && (
-                      <Link to={`/customer/professionals/${id}/booking`}>
-                        <Button className="w-30">Book Me</Button>
-                      </Link>
+                {hasProfileActivity ? (
+                  <>
+                    {(hasAbout || hasGallery) && (
+                      <Container className="relative border-b-8 py-2 md:py-4">
+                        <ServiceProviderTab
+                          about={profile?.overview}
+                          gallery={profile?.gallary}
+                          user_id={profile?.user?.user_id}
+                        />
+                      </Container>
                     )}
-                  </div>
-                </>
+                    {hasPosts && (
+                      <Container className="relative border-b-8 py-2 md:py-4">
+                        <ServiceProviderActivity
+                          posts={profile?.posts ?? []}
+                          user_id={profile?.user?.user_id}
+                        />
+                      </Container>
+                    )}
+                    {hasServices && (
+                      <Container className="relative border-b-8 pt-2 pb-4 md:py-4">
+                        <ServiceProviderServices
+                          services={profile?.services}
+                          user_id={id}
+                          profession={profile?.professional_title}
+                        />
+                      </Container>
+                    )}
+                  </>
+                ) : (
+                  <Container className="border-b-8 py-8 text-center text-gray-600">
+                    <p>No activity yet</p>
+                  </Container>
+                )}
+                {userType === 'customer' && providers.length > 0 && (
+                  <Container className="border-b-8 py-4 md:py-6">
+                    <section aria-labelledby="suggested-professionals-heading">
+                      <h2
+                        id="suggested-professionals-heading"
+                        className="mb-2 text-lg font-semibold text-gray-950 md:text-xl"
+                      >
+                        Other skilled professionals
+                      </h2>
+                      <div className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white px-4">
+                        {providers.map((provider) => (
+                          <NetworkProfessionalCard
+                            key={provider.provider_id}
+                            provider={provider}
+                            providerIDs={favoriteProviderIDs}
+                            favouriteID={favoriteID}
+                            showFollow={false}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  </Container>
+                )}
+                <div className="fixed bottom-16 left-1/2 z-50 flex -translate-x-1/2 items-center justify-center gap-8 md:bottom-4 md:ml-[6rem] md:gap-10">
+                  <Button
+                    className="w-30 rounded-sm bg-green-700 hover:bg-green-700/80"
+                    onClick={handleMessageMe}
+                    disabled={isPending}
+                  >
+                    Message Me
+                  </Button>
+                  {userType == 'customer' && (
+                    <Link to={`/customer/professionals/${id}/booking`}>
+                      <Button className="w-30">Book Me</Button>
+                    </Link>
+                  )}
+                </div>
               </div>
             )}
           </>

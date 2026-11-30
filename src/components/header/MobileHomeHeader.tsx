@@ -1,8 +1,8 @@
-import { Bell } from 'lucide-react'
+import { Bell, Search, SlidersHorizontal } from 'lucide-react'
 import { SidebarTrigger } from '../ui/sidebar'
 import ProfileImage from '../global/ProfileImage'
 import RecentNotification from '../global/RecentNotification'
-import SearchBar from '../global/SearchBar'
+import { Input } from '../ui/input'
 import Logo from '../global/Logo2'
 import { Link, useNavigate } from 'react-router-dom'
 import type { UserType } from '@/utils/types'
@@ -25,7 +25,7 @@ export default function MobileHomeHeader() {
   const [searchQuery, setSearchQuery] = useState('')
 
   const handleSearchQuery = () => {
-    navigate(`/${userType}/search?query=${searchQuery}`)
+    navigate(`/${userType}/search?query=${encodeURIComponent(searchQuery)}`)
   }
 
   const searchPlaceholder =
@@ -33,48 +33,61 @@ export default function MobileHomeHeader() {
   const is_active = navigator.onLine
   const { count: unreadCount } = useUnreadNotificationCount()
   return (
-    <header className="md:hidden w-full pb-2">
-      <div className="flex items-center justify-between pt-3 pb-4">
+    <header className="w-full pb-3 md:hidden">
+      <div className="flex items-center justify-between gap-4 py-3">
         <Logo size="h-[30px] w-auto" />
-        <div className="flex items-center justify-center">
+        <div className="flex items-center gap-4">
+          {userType === 'professional' && (
+            <button
+              type="button"
+              aria-label="Search"
+              onClick={() => navigate('/professional/search')}
+              className="rounded-full p-2 text-slate-700 hover:bg-slate-100"
+            >
+              <Search className="size-6" />
+            </button>
+          )}
+          <Link
+            to={`/${userType}/notification`}
+            aria-label="Notifications"
+            className="p-1"
+          >
+            <RecentNotification icon={Bell} count={unreadCount} />
+          </Link>
           {userType === 'customer' ? (
-            <SidebarTrigger className="mr-1.5">
-              <div>
-                <ProfileImage
-                  size="size-10"
-                  is_active={is_active}
-                  avatar={avatar}
-                />
-              </div>
+            <SidebarTrigger className="mr-1.5 size-10">
+              <ProfileImage size="size-10" is_active={is_active} avatar={avatar} />
             </SidebarTrigger>
           ) : (
-            <Link to="/professional/profile">
-              <div className="-my-2">
-                <ProfileImage
-                  size="size-10"
-                  is_active={is_active}
-                  avatar={avatar}
-                />
-              </div>
+            <Link to="/professional/profile" aria-label="Open profile">
+              <ProfileImage size="size-10" is_active={is_active} avatar={avatar} />
             </Link>
           )}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-4 sm:gap-16">
-        <div className="flex-1">
-          <SearchBar
-            placeholder={searchPlaceholder}
-            maxWidth="w-full"
-            value={searchQuery}
-            onSubmit={handleSearchQuery}
-            setSearchQuery={setSearchQuery}
-          />
-        </div>
 
-        <Link to={`/${userType}/notification`}>
-          <RecentNotification icon={Bell} count={unreadCount} />
-        </Link>
-      </div>
+      {userType === 'customer' && (
+        <form onSubmit={(event) => { event.preventDefault(); handleSearchQuery() }} className="flex items-center gap-2">
+          <label className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full border border-slate-200 bg-slate-100 px-4 shadow-inner">
+            <Search className="size-5 shrink-0 text-slate-500" />
+            <Input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={searchPlaceholder}
+              aria-label="Search verified professionals and services"
+              className="h-full min-w-0 border-0 bg-transparent p-0 text-base shadow-none placeholder:text-slate-500 focus-visible:ring-0"
+            />
+          </label>
+          <button
+            type="button"
+            aria-label="Open search filters"
+            onClick={() => navigate('/customer/search')}
+            className="flex size-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm"
+          >
+            <SlidersHorizontal className="size-5" />
+          </button>
+        </form>
+      )}
     </header>
   )
 }

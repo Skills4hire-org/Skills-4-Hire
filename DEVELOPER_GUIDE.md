@@ -134,9 +134,6 @@ The public marketing site and authenticated dashboard live in the same Vite proj
 ### No API Calls on Public Pages
 All content on `/`, `/about`, `/legal` is **static** — sourced from `src/assets/data.ts` and `src/utils/database.ts`. This keeps the marketing site fast and independently deployable.
 
-### Mock Data
-The authenticated app uses mock chat data seeded in `src/features/chat/mockData.ts`. **Remove or replace this with real API calls before going to production.**
-
 ---
 
 ## 5. Routing
@@ -237,7 +234,6 @@ Redux Toolkit is used for global state. The store is configured in `src/store.ts
 
 The key slices are:
 - **`userState`** — `userType: 'customer' | 'serviceProvider'` drives which tab links appear in the authenticated bottom nav.
-- **`chatSlice`** — holds mock conversation data for the messages feature during development.
 
 ---
 
@@ -540,7 +536,6 @@ Before building a new component, check `src/components/global/`. If a pattern ap
 ### High Priority (Before Launch)
 
 - [ ] **Wire up Contact Form** — `ContactForm.tsx` has an empty `handleSubmit` marked with a `TODO`. Connect to Resend, EmailJS, or Formspree. Fields: `fullName`, `email`, `phone`, `message`.
-- [ ] **Remove / replace mock data** — `src/features/chat/mockData.ts` seeds fake conversations. Wire to real API/WebSocket before launch.
 - [ ] **Blog page** — Re-enable when content is ready (see Section 6).
 - [ ] **Sign-up / Sign-in** — Ensure full production validation, error handling, and email verification.
 - [ ] **Add address to `data.ts`** — The physical address in `Contact.tsx` is currently a static local constant. Move it into the `contact` array in `data.ts`.
@@ -685,9 +680,6 @@ The public marketing site and authenticated dashboard live in the same Vite proj
 
 ### No API Calls on Public Pages
 All content on `/`, `/about`, `/legal` is **static** — sourced from `src/assets/data.ts` and `src/utils/database.ts`. This keeps the marketing site fast and independently deployable.
-
-### Mock Data
-The authenticated app uses `initializeMockChat()` (called in `App.tsx`) to seed chat data for development. **Remove this before going to production.**
 
 ---
 
@@ -1036,7 +1028,6 @@ Before building a new component, check `src/components/global/`. If a pattern is
 
 ### High Priority (Before Launch)
 
-- [ ] **Remove mock data** — Delete `initializeMockChat()` call in `src/App.tsx`
 - [ ] **Wire up Contact Form** — `ContactForm.tsx` has an empty `handleSubmit`. Connect to a backend or email service (Resend / EmailJS / Formspree)
 - [ ] **Blog page** — Re-enable when content is ready (see Section 6)
 - [ ] **Sign-up / Sign-in** — Ensure full production validation, error handling, and email verification

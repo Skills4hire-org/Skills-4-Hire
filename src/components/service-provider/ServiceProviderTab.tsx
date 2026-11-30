@@ -3,7 +3,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { cn } from '@/lib/utils'
 import ServiceProviderAbout from './ServiceProviderAbout'
 import ServiceProviderGallery from './ServiceProviderGallery'
-import EmptyTab from './EmptyTab'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import type { Gallery, UserType } from '@/types/user.types'
@@ -21,11 +20,18 @@ export default function ServiceProviderTab({
   const { userType }: { userType: UserType } = useSelector(
     (state: any) => state.userState,
   )
+  const hasAbout = Boolean(about?.trim())
+  const hasGallery = Boolean(gallery?.length)
+  const visibleTabs = serviceProviderTabList.filter((status) =>
+    status === 'about' ? hasAbout : hasGallery,
+  )
+
+  if (visibleTabs.length === 0) return null
 
   return (
-    <Tabs defaultValue="about" className="space-y-1 ">
+    <Tabs defaultValue={hasAbout ? 'about' : 'gallery'} className="space-y-1 ">
       <TabsList className="border-b-0 bg-background  rounded-none relative p-0 space-x-12 md:space-x-24">
-        {serviceProviderTabList.map((status, index) => {
+        {visibleTabs.map((status, index) => {
           return (
             <TabsTrigger
               key={index}
@@ -39,7 +45,7 @@ export default function ServiceProviderTab({
           )
         })}
       </TabsList>
-      {serviceProviderTabList.map((status) => {
+      {visibleTabs.map((status) => {
         return (
           <TabsContent key={status} value={status} className="">
             {status === 'gallery' && (
@@ -53,11 +59,7 @@ export default function ServiceProviderTab({
                   ))}
                 </div>
 
-                {gallery?.length == 0 || !gallery ? (
-                  <div className="pt-10 md:pt-12 mb-1">
-                    <EmptyTab label="image uploaded" />
-                  </div>
-                ) : (
+                {hasGallery && (
                   <Link
                     to={`/${userType}/professionals/${user_id}/gallery`}
                     className="border-t py-2  text-base md:text-lg mt-2 font-medium absolute left-1/2 -translate-x-1/2 bottom-0 w-full  flex items-center justify-center gap-2 hover:bg-gray-300"
@@ -71,11 +73,6 @@ export default function ServiceProviderTab({
             {status === 'about' && (
               <>
                 <ServiceProviderAbout about={about} />
-                {!about && (
-                  <div className="py-10 md:py-12 ">
-                    <EmptyTab label="about" />
-                  </div>
-                )}
               </>
             )}
           </TabsContent>

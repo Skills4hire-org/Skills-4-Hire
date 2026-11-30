@@ -21,7 +21,7 @@ export default function ProfileImageDialog({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <figure className="bg-gray-100 -mt-13 md:-mt-18.5  mb-1 md:mb-2 w-max rounded-full border-4 border-background">
+        <figure className="bg-gray-100 -mt-16 mb-1 w-max rounded-full border-4 border-background md:-mt-20 md:mb-2">
           <img
             src={
               compressCloudinaryUrl(

@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux'
 import type { RootState } from '@/store'
 import type { UserType } from '@/types/user.types'
 import { compressCloudinaryUrl } from '@/utils/imageTransform'
+import { Button } from '../ui/button'
 
 export default function ServiceProviderOverview({
   profile,
@@ -21,16 +22,18 @@ export default function ServiceProviderOverview({
   return (
     <div>
       <div
-        className={` w-full bg-cover bg-center h-[20vh] md:h-[25vh] -mt-2 md:-mt-6`}
+        className="relative -mt-2 h-[14vh] min-h-24 max-h-40 w-full bg-cover bg-center md:-mt-6 md:h-[19vh] md:max-h-52"
         style={{
           backgroundImage: `url(${compressCloudinaryUrl(
             profile?.user?.profile?.cover_photo?.image_url,
             1200,
           )})`,
         }}
-      />
+      >
+        <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
+      </div>
       <Container className="border-b-8 relative">
-        <figure className=" -mt-13 md:-mt-18.5  mb-1 md:mb-2 w-max rounded-full border-4 border-background">
+        <figure className="-mt-16 mb-1 w-max rounded-full border-4 border-background md:-mt-20 md:mb-2">
           <img
             src={
               compressCloudinaryUrl(profile?.user?.profile?.avatar?.avatar, 200) ||
@@ -84,6 +87,18 @@ export default function ServiceProviderOverview({
                 {profile?.user?.profile?.country}
               </span>
             </p>
+            {userType === 'customer' && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled
+                title="Follow actions are not available until the follow API is enabled"
+                className="mt-3 rounded-full px-5"
+              >
+                + Follow
+              </Button>
+            )}
             {!profile?.avg_rating || !profile?.completed_bookings || (
               <div className="text-xs md:text-sm flex items-center justify-start gap-4 mt-1">
                 {!profile?.avg_rating || (

@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import defaultImage from '../../assets/images/profile.jpg'
 import Error from '../global/Error'
 import Loading from '../global/Loading'
 import { compressCloudinaryUrl } from '@/utils/imageTransform'
@@ -41,33 +40,6 @@ function SuggestedProfessionals() {
           </p>
         ) : (
           <div className="divide-y divide-gray-100">
-            {suggestedProfessionals.map((provider) => (
-              <Link
-                key={provider.provider_id}
-                to={`/customer/professionals/${provider.provider_id}`}
-                className="hidden"
-              >
-                <img
-                  src={
-                    provider?.user?.profile?.avatar?.avatar ?? defaultImage
-                  }
-                  alt={
-                    provider?.user?.profile?.display_name || 'professional'
-                  }
-                  className="h-8 w-8 rounded-full object-cover"
-                />
-                <div>
-                  <div className="text-sm font-medium text-gray-800">
-                    {provider?.user?.profile?.display_name}
-                  </div>
-                  <div className="flex items-center gap-1 text-xs text-gray-500">
-                    <span className="text-yellow-500">★</span>{' '}
-                    {Number(provider.avg_rating ?? 0).toFixed(1)} ·{' '}
-                    {provider.professional_title}
-                  </div>
-                </div>
-              </Link>
-            ))}
             {suggestedProfessionals.map((provider) => (
               <NetworkProfessionalCard
                 key={`network-${provider.provider_id}`}

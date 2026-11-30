@@ -587,13 +587,6 @@ export const socialLinks = [
   },
 ]
 
-export const mockContacts = [
-  { id: 1, name: 'Diana M.', source: 'Contacts', status: 'Invite' },
-  { id: 2, name: 'Diana M.', source: 'Instagram', status: 'Accepted' },
-  { id: 3, name: 'Diana M.', source: 'Instagram', status: 'Accepted' },
-  { id: 4, name: 'Diana M.', source: 'Instagram', status: 'Accepted' },
-]
-
 export const serviceProviderTabList = ['about', 'gallery']
 
 export const serviceProviderActivityTabList: ['posts', 'comments', 'media'] = [
