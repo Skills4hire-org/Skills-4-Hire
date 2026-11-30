@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
+import defaultImage from '../../assets/images/profile.jpg'
 import Error from '../global/Error'
 import Loading from '../global/Loading'
 import { compressCloudinaryUrl } from '@/utils/imageTransform'

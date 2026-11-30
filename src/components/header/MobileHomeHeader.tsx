@@ -37,7 +37,7 @@ export default function MobileHomeHeader() {
       <div className="flex items-center justify-between gap-4 py-3">
         <Logo size="h-[30px] w-auto" />
         <div className="flex items-center gap-4">
-          {userType === 'professional' && (
+          {userType === 'service_provider' && (
             <button
               type="button"
               aria-label="Search"
