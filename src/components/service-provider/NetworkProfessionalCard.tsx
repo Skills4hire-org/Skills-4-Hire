@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, MapPin } from 'lucide-react'
+import { ArrowRight, Briefcase, MapPin } from 'lucide-react'
 import ProfileImage from '@/components/global/ProfileImage'
 import AddToFavoriteButton from '@/components/buttons/AddToFavoriteButton'
 import type { Provider } from '@/types/user.types'
@@ -40,7 +40,7 @@ export default function NetworkProfessionalCard({
       </div>
       <div className="flex shrink-0 flex-col items-end gap-2">
         {showFollow && <button type="button" disabled title="Follow actions are not available until the follow API is enabled" className="rounded-full border border-primary px-3 py-1.5 text-sm font-semibold text-primary opacity-60 disabled:cursor-not-allowed">+ Follow</button>}
-        {userType === 'customer' && <Link to={`${basePath}/professionals/${provider_id}/booking`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">Hire now <ArrowRight className="size-3.5" /></Link>}
+        {userType === 'customer' && <Link to={`${basePath}/professionals/${provider_id}/booking`} className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-primary/90"><Briefcase className="size-3.5" />Hire now<ArrowRight className="size-3.5" /></Link>}
         {userType === 'customer' && showFavorite && <div className="rounded-full border border-gray-100 bg-white p-1"><AddToFavoriteButton id={provider_id} isFavourite={providerIDs?.includes(provider_id)} name={name} favouriteID={favouriteID} /></div>}
       </div>
     </article>

@@ -4,10 +4,8 @@ import placeholder from '../../assets/images/profile.jpg'
 import { compressCloudinaryUrl } from '@/utils/imageTransform'
 
 export default function ProfileImage({
-  noStatus,
   size,
   avatar,
-  is_active,
 }: {
   noStatus?: boolean
   size?: string
@@ -22,12 +20,6 @@ export default function ProfileImage({
           <User className="w-4 h-4" />
         </AvatarFallback>
       </Avatar>
-      {noStatus || (
-        <span
-          className={`absolute border-2 border-background w-3 h-3
-        rounded-full top-0 right-0  ${is_active ? 'bg-green-600' : 'bg-gray-100'} `}
-        />
-      )}
     </div>
   )
 }

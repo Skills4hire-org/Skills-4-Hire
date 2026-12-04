@@ -12,6 +12,7 @@ import { useAllProviders, useProfileDetails } from '@/hooks/useUsers'
 import type { Profile, Provider } from '@/types/user.types'
 import type { UserType } from '@/utils/types'
 import { useSelector } from 'react-redux'
+import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useFavourites } from '@/hooks/useFavourites'
@@ -31,10 +32,12 @@ export default function ServiceProviderProfile() {
   const { data: favoritesData } = useFavourites({
     enabled: userType === 'customer',
   })
-  const providers: Provider[] = providerData?.pages
-    .flatMap((page) => page?.results ?? [])
-    .filter((provider) => provider.provider_id !== id)
-    .slice(0, 3) ?? []
+  const providers: Provider[] = useMemo(() => {
+    const suggestions = providerData?.pages
+      .flatMap((page) => page?.results ?? [])
+      .filter((provider) => provider.provider_id !== id) ?? []
+    return [...suggestions].sort(() => Math.random() - 0.5).slice(0, 3)
+  }, [providerData, id])
   const favorites = favoritesData?.pages.flatMap(
     (page) => page?.data?.results ?? page?.results ?? [],
   ) ?? []

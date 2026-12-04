@@ -33,8 +33,8 @@ export default function MobileHomeHeader() {
   const is_active = navigator.onLine
   const { count: unreadCount } = useUnreadNotificationCount()
   return (
-    <header className="w-full pb-3 md:hidden">
-      <div className="flex items-center justify-between gap-4 py-3">
+    <header className="w-full pb-1 md:hidden">
+      <div className="flex items-center justify-between gap-4 py-2">
         <Logo size="h-[30px] w-auto" />
         <div className="flex items-center gap-4">
           {userType === 'service_provider' && (
@@ -55,12 +55,12 @@ export default function MobileHomeHeader() {
             <RecentNotification icon={Bell} count={unreadCount} />
           </Link>
           {userType === 'customer' ? (
-            <SidebarTrigger className="mr-1.5 size-10">
-              <ProfileImage size="size-10" is_active={is_active} avatar={avatar} />
+            <SidebarTrigger className="mr-1.5 size-9">
+              <ProfileImage size="size-9" is_active={is_active} avatar={avatar} />
             </SidebarTrigger>
           ) : (
             <Link to="/professional/profile" aria-label="Open profile">
-              <ProfileImage size="size-10" is_active={is_active} avatar={avatar} />
+              <ProfileImage size="size-9" is_active={is_active} avatar={avatar} />
             </Link>
           )}
         </div>
@@ -68,7 +68,7 @@ export default function MobileHomeHeader() {
 
       {userType === 'customer' && (
         <form onSubmit={(event) => { event.preventDefault(); handleSearchQuery() }} className="flex items-center gap-2">
-          <label className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full border border-slate-200 bg-slate-100 px-4 shadow-inner">
+          <label className="flex h-10 min-w-0 flex-1 items-center gap-3 rounded-full border border-slate-200 bg-slate-100 px-4 shadow-inner">
             <Search className="size-5 shrink-0 text-slate-500" />
             <Input
               value={searchQuery}

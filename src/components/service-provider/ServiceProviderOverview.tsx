@@ -10,6 +10,9 @@ import type { RootState } from '@/store'
 import type { UserType } from '@/types/user.types'
 import { compressCloudinaryUrl } from '@/utils/imageTransform'
 import { Button } from '../ui/button'
+import { useState } from 'react'
+import Lightbox from 'yet-another-react-lightbox'
+import 'yet-another-react-lightbox/styles.css'
 
 export default function ServiceProviderOverview({
   profile,
@@ -19,30 +22,34 @@ export default function ServiceProviderOverview({
   const { userType }: { userType: UserType } = useSelector(
     (state: RootState) => state.userState,
   )
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null)
+  const coverUrl = compressCloudinaryUrl(profile?.user?.profile?.cover_photo?.image_url, 1600)
+  const avatarUrl = compressCloudinaryUrl(profile?.user?.profile?.avatar?.avatar, 800) || defaultImage
+  const previewSlides = [coverUrl, avatarUrl].filter(Boolean).map((src) => ({ src }))
   return (
     <div>
-      <div
-        className="relative -mt-2 h-[14vh] min-h-24 max-h-40 w-full bg-cover bg-center md:-mt-6 md:h-[19vh] md:max-h-52"
-        style={{
-          backgroundImage: `url(${compressCloudinaryUrl(
-            profile?.user?.profile?.cover_photo?.image_url,
-            1200,
-          )})`,
-        }}
+      <button
+        type="button"
+        aria-label="View cover photo"
+        onClick={() => coverUrl && setPreviewIndex(0)}
+        className="relative -mt-2 block h-[14vh] min-h-24 max-h-40 w-full bg-slate-300 bg-cover bg-center text-left md:-mt-6 md:h-[19vh] md:max-h-52"
+        style={{ backgroundImage: coverUrl ? `url(${coverUrl})` : undefined }}
       >
-        <div className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
-      </div>
+        <span className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
+      </button>
       <Container className="border-b-8 relative">
-        <figure className="-mt-16 mb-1 w-max rounded-full border-4 border-background md:-mt-20 md:mb-2">
+        <button
+          type="button"
+          aria-label="View profile picture"
+          onClick={() => setPreviewIndex(coverUrl ? 1 : 0)}
+          className="-mt-16 mb-1 block w-max rounded-full border-4 border-background md:-mt-20 md:mb-2"
+        >
           <img
-            src={
-              compressCloudinaryUrl(profile?.user?.profile?.avatar?.avatar, 200) ||
-              defaultImage
-            }
+            src={avatarUrl}
             alt={profile?.user?.profile?.display_name}
             className="aspect-square object-cover w-24 md:w-34 rounded-full"
           />
-        </figure>
+        </button>
 
         {userType == 'customer' && !profile?.has_endorsed && (
           <div className="flex justify-end md:justify-start bg-blue-400 absolute top-10 md:top-14 right-2 md:right-4 rounded-md p-2">
@@ -128,6 +135,12 @@ export default function ServiceProviderOverview({
           </div>
         </div>
       </Container>
+      <Lightbox
+        open={previewIndex !== null}
+        close={() => setPreviewIndex(null)}
+        index={previewIndex ?? 0}
+        slides={previewSlides}
+      />
     </div>
   )
 }

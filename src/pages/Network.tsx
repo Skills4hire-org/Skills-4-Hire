@@ -106,7 +106,9 @@ export default function Network() {
     <div className="space-y-4 pb-6 md:space-y-6 max-[1023px]:min-[768px]:ml-17 lg:ml-[4.2rem]">
       <Container>
         <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <div className="px-4 pt-5 md:px-6 md:pt-6">
+          <ProfessionalSectionTabs />
+
+          <div className="px-4 pt-4 md:px-6 md:pt-5">
             <h1 className="text-2xl font-bold text-gray-950 md:text-3xl">
               My Network
             </h1>
@@ -115,8 +117,6 @@ export default function Network() {
               opportunities.
             </p>
           </div>
-
-          <ProfessionalSectionTabs />
 
           <div className="grid grid-cols-2 gap-3 px-4 py-4 md:px-6">
             <button

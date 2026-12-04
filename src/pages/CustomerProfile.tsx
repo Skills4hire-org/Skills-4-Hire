@@ -12,6 +12,7 @@ import { useCreateConversation } from '@/hooks/useChats'
 import { useUserPosts } from '@/hooks/usePosts'
 import { useMyProfile, useUserProfile } from '@/hooks/useUsers'
 import CustomerProfileForm from '@/components/form/CustomerProfileForm'
+import AboutDialog from '@/components/profile/AboutDialog'
 import type { Post } from '@/types/post.types'
 import type { UserType } from '@/types/user.types'
 import { currencyFormatter } from '@/utils/format'
@@ -68,9 +69,10 @@ export default function CustomerProfile() {
               </div>
             </div>
 
-            <section className="space-y-2">
+            <section className={`relative space-y-2 ${ownProfile ? 'pr-10' : ''}`}>
               <h2 className="text-lg font-semibold">About</h2>
               <p className="text-gray-600">{(ownProfile ? ownData?.overview : publicData?.overview) || 'This customer has not added an about section yet.'}</p>
+              {ownProfile && <AboutDialog about={ownData?.overview ?? ''} />}
             </section>
 
             <section className="space-y-2">

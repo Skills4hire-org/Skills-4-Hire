@@ -8,9 +8,9 @@ export default function ServiceCategoryCard({ id, name, image, roles }: ServiceC
   return (
     <Link
       to={`/customer/services/available-services/${id}`}
-      className="group flex h-full min-h-[112px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+      className="group relative grid h-full min-h-[112px] grid-cols-[56px_minmax(0,1fr)] items-center gap-2 rounded-xl border border-gray-200 bg-white p-2.5 pr-8 shadow-sm transition hover:border-primary/40 hover:shadow-md sm:grid-cols-[68px_minmax(0,1fr)] sm:gap-3 sm:p-3 sm:pr-9"
     >
-      <div className="size-[76px] shrink-0 overflow-hidden rounded-lg bg-gray-100">
+      <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-gray-100 sm:size-[68px]">
         {image && !imgError ? (
           <img src={image} alt="" className="size-full object-cover" loading="lazy" onError={() => setImgError(true)} />
         ) : (
@@ -18,10 +18,10 @@ export default function ServiceCategoryCard({ id, name, image, roles }: ServiceC
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="line-clamp-2 font-semibold capitalize text-gray-900 group-hover:text-primary">{name}</h3>
+        <h3 className="line-clamp-3 break-words text-sm font-semibold capitalize leading-5 text-gray-900 group-hover:text-primary sm:text-base">{name}</h3>
         <p className="mt-1 text-xs text-gray-500">{roles.length} {roles.length === 1 ? 'category' : 'categories'}</p>
       </div>
-      <ArrowRight className="size-4 shrink-0 text-primary" />
+      <ArrowRight className="absolute right-2 top-1/2 size-4 -translate-y-1/2 text-primary sm:right-3" />
     </Link>
   )
 }

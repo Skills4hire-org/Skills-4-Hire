@@ -20,7 +20,6 @@ export default function DesktopHomeHeader() {
     (state: any) => state.userState,
   )
 
-  const is_active = navigator.onLine
   const { count: unreadCount } = useUnreadNotificationCount()
   const { count: unreadMessageCount } = useUnreadMessageCount()
   const navigate = useNavigate()
@@ -33,7 +32,7 @@ export default function DesktopHomeHeader() {
     userType == 'customer' ? 'Search for plumbers, electricians...' : 'Search'
 
   return (
-    <header className="hidden md:block py-4">
+    <header className="hidden md:block py-2">
       <div className="flex items-center justify-between gap-8">
         {userType === 'customer' ? (
           <div className="flex-1 items-center max-w-4xl rounded-lg">
@@ -45,17 +44,18 @@ export default function DesktopHomeHeader() {
               setSearchQuery={setSearchQuery}
             />
           </div>
-        ) : (
-          <button
-            type="button"
-            aria-label="Search"
-            onClick={() => navigate('/professional/search')}
-            className="rounded-full p-2 text-slate-700 hover:bg-slate-100"
-          >
-            <Search className="size-6" />
-          </button>
-        )}
-        <div className="flex items-center gap-4">
+        ) : <div className="flex-1" />}
+        <div className="flex items-center gap-3">
+          {userType !== 'customer' && (
+            <button
+              type="button"
+              aria-label="Search"
+              onClick={() => navigate('/professional/search')}
+              className="rounded-full p-2 text-slate-700 hover:bg-slate-100"
+            >
+              <Search className="size-6" />
+            </button>
+          )}
           <Link to={`/${userType}/notification`}>
             <RecentNotification icon={Bell} count={unreadCount} />
           </Link>
@@ -65,8 +65,7 @@ export default function DesktopHomeHeader() {
 
           <Link to={`/${userType}/profile`} className="flex items-center gap-2">
             <ProfileImage
-              size="size-10"
-              is_active={is_active}
+              size="size-9"
               avatar={avatar}
             />
             <h1 className="text-sm font-semibold capitalize">
