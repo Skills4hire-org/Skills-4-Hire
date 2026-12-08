@@ -1,9 +1,7 @@
 import { Bell, MessageSquareMore, Search } from 'lucide-react'
 import RecentNotification from '../global/RecentNotification'
 import ProfileImage from '../global/ProfileImage'
-import SearchBar from '../global/SearchBar'
 import { Link, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
 import type { UserType } from '@/utils/types'
 import { useSelector } from 'react-redux'
 import type { Profile } from '@/types/user.types'
@@ -23,39 +21,17 @@ export default function DesktopHomeHeader() {
   const { count: unreadCount } = useUnreadNotificationCount()
   const { count: unreadMessageCount } = useUnreadMessageCount()
   const navigate = useNavigate()
-  const [searchQuery, setSearchQuery] = useState('')
-
-  const handleSearchQuery = () => {
-    navigate(`/${userType}/search?query=${searchQuery}`)
-  }
-  const searchPlaceholder =
-    userType == 'customer' ? 'Search for plumbers, electricians...' : 'Search'
-
   return (
     <header className="hidden md:block py-2">
-      <div className="flex items-center justify-between gap-8">
-        {userType === 'customer' ? (
-          <div className="flex-1 items-center max-w-4xl rounded-lg">
-            <SearchBar
-              placeholder={searchPlaceholder}
-              maxWidth="max-w-md"
-              value={searchQuery}
-              onSubmit={handleSearchQuery}
-              setSearchQuery={setSearchQuery}
-            />
-          </div>
-        ) : <div className="flex-1" />}
-        <div className="flex items-center gap-3">
-          {userType !== 'customer' && (
-            <button
-              type="button"
-              aria-label="Search"
-              onClick={() => navigate('/professional/search')}
-              className="rounded-full p-2 text-slate-700 hover:bg-slate-100"
-            >
-              <Search className="size-6" />
-            </button>
-          )}
+      <div className="flex items-center justify-end gap-3">
+          <button
+            type="button"
+            aria-label="Search"
+            onClick={() => navigate(userType === 'customer' ? '/customer/search' : '/professional/search')}
+            className="rounded-full p-2 text-slate-700 hover:bg-slate-100"
+          >
+            <Search className="size-6" />
+          </button>
           <Link to={`/${userType}/notification`}>
             <RecentNotification icon={Bell} count={unreadCount} />
           </Link>
@@ -72,7 +48,6 @@ export default function DesktopHomeHeader() {
               {user?.user?.first_name} {user?.user?.last_name}
             </h1>
           </Link>
-        </div>
       </div>
     </header>
   )

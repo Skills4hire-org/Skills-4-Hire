@@ -65,7 +65,7 @@ export default function PostComposer() {
       )}
 
       <div className="flex items-center gap-2">
-        <ProfileImage noStatus avatar={avatar} />
+        <ProfileImage noStatus size="size-10 md:size-11" avatar={avatar} />
         <Link to={url} className="w-full">
           <FormTextArea
             name="post"

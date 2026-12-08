@@ -17,6 +17,7 @@ import { toast } from 'sonner'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useFavourites } from '@/hooks/useFavourites'
 import NetworkProfessionalCard from '@/components/service-provider/NetworkProfessionalCard'
+import { Briefcase } from 'lucide-react'
 
 export default function ServiceProviderProfile() {
   const { id } = useParams()
@@ -33,10 +34,17 @@ export default function ServiceProviderProfile() {
     enabled: userType === 'customer',
   })
   const providers: Provider[] = useMemo(() => {
-    const suggestions = providerData?.pages
-      .flatMap((page) => page?.results ?? [])
+    const suggestions: Provider[] = providerData?.pages
+      .flatMap((page) => page?.data?.results ?? page?.results ?? [])
       .filter((provider) => provider.provider_id !== id) ?? []
-    return [...suggestions].sort(() => Math.random() - 0.5).slice(0, 3)
+    const shuffled = [...suggestions]
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1))
+      const current = shuffled[index]
+      shuffled[index] = shuffled[randomIndex]
+      shuffled[randomIndex] = current
+    }
+    return shuffled.slice(0, 3)
   }, [providerData, id])
   const favorites = favoritesData?.pages.flatMap(
     (page) => page?.data?.results ?? page?.results ?? [],
@@ -162,17 +170,19 @@ export default function ServiceProviderProfile() {
                     </section>
                   </Container>
                 )}
-                <div className="fixed bottom-16 left-1/2 z-50 flex -translate-x-1/2 items-center justify-center gap-8 md:bottom-4 md:ml-[6rem] md:gap-10">
+                <div className="fixed bottom-16 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white/95 p-2 shadow-lg md:bottom-4 md:ml-[6rem]">
                   <Button
-                    className="w-30 rounded-sm bg-green-700 hover:bg-green-700/80"
+                    className="min-w-0 flex-1 rounded-md bg-green-700 hover:bg-green-700/80"
                     onClick={handleMessageMe}
                     disabled={isPending}
                   >
                     Message Me
                   </Button>
                   {userType == 'customer' && (
-                    <Link to={`/customer/professionals/${id}/booking`}>
-                      <Button className="w-30">Book Me</Button>
+                    <Link to={`/customer/professionals/${id}/booking`} className="min-w-0 flex-1">
+                      <Button className="w-full rounded-md">
+                        <Briefcase className="mr-2 size-4" /> Book now
+                      </Button>
                     </Link>
                   )}
                 </div>

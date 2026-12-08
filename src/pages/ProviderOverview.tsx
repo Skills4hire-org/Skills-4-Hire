@@ -8,7 +8,6 @@ import {
 } from "recharts";
 import { useMemo } from "react";
 import Container from "@/components/global/Container";
-import MobileServicesOverviewHeader from "@/components/header/MobileServicesOverviewHeader";
 import DesktopServicesOverviewHeader from "@/components/header/DesktopServicesOverviewHeader";
 import { Link } from "react-router-dom";
 import NoReviewCard from "@/components/reviews/NoReviewCard";
@@ -113,7 +112,6 @@ export default function ProviderOverview() {
           </div>
 
         <ProfessionalSectionTabs />
-        <MobileServicesOverviewHeader />
         <DesktopServicesOverviewHeader />
       </Container>
       <Container>

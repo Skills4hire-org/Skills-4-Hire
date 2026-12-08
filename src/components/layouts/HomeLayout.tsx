@@ -12,7 +12,7 @@ export default function HomeLayout() {
         <DesktopHomeHeader />
         <MobileHomeHeader />
       </Container>
-      <div className="flex max-w-6xl max-[1023px]:min-[768px]:w-135 max-[1023px]:min-[768px]:ml-17 xl:max-w-7xl mx-auto sm:px-4 lg:px-0 lg:mt-0 md:mt-1">
+      <div className="flex max-w-6xl max-[1023px]:min-[768px]:w-135 max-[1023px]:min-[768px]:ml-17 xl:max-w-7xl mx-auto sm:px-4 lg:px-0 lg:mt-0 md:mt-0">
         <main className="lg:w-[70%] lg:ml-17 w-full space-y-0 md:space-y-4 lg:mt-2 bg-gray-200 lg:bg-gray-100 md:bg-gray-100">
           <HomeNavbar />
           <Outlet />

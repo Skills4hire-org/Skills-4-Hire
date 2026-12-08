@@ -22,8 +22,8 @@ export default function HomeNavbar() {
   }
 
   return (
-    <nav className="border-b h-11 pt-2 bg-white lg:bg-gray-100 md:rounded-2xl">
-      <div className="flex gap-8 justify-evenly">
+    <nav className="flex h-11 items-center border-b bg-white lg:bg-gray-100 md:rounded-2xl">
+      <div className="flex w-full items-center justify-evenly gap-8">
         {navLinks.map(({ label, url }) => {
           const count = countForLabel(label)
           return (

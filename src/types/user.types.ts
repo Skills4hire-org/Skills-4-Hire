@@ -120,6 +120,7 @@ export type Profile = {
   headline: string
   has_endorsed: boolean
   overview: string
+  interests?: string
   endorsement_count: number
   user: User
   posts: Post[]

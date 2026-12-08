@@ -108,15 +108,17 @@ export default function Network() {
         <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
           <ProfessionalSectionTabs />
 
-          <div className="px-4 pt-4 md:px-6 md:pt-5">
-            <h1 className="text-2xl font-bold text-gray-950 md:text-3xl">
-              My Network
-            </h1>
-            <p className="mt-1 text-sm text-gray-600 md:text-base">
-              Build your network. Discover skilled professionals and create
-              opportunities.
-            </p>
-          </div>
+          {userType !== 'customer' && (
+            <div className="px-4 pt-4 md:px-6 md:pt-5">
+              <h1 className="text-2xl font-bold text-gray-950 md:text-3xl">
+                My Network
+              </h1>
+              <p className="mt-1 text-sm text-gray-600 md:text-base">
+                Build your network. Discover skilled professionals and create
+                opportunities.
+              </p>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3 px-4 py-4 md:px-6">
             <button

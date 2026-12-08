@@ -72,12 +72,12 @@ export default function CustomerProfile() {
             <section className={`relative space-y-2 ${ownProfile ? 'pr-10' : ''}`}>
               <h2 className="text-lg font-semibold">About</h2>
               <p className="text-gray-600">{(ownProfile ? ownData?.overview : publicData?.overview) || 'This customer has not added an about section yet.'}</p>
-              {ownProfile && <AboutDialog about={ownData?.overview ?? ''} />}
+              {ownProfile && <AboutDialog about={ownData?.overview ?? ''} interests={ownData?.interests ?? ''} />}
             </section>
 
             <section className="space-y-2">
               <h2 className="text-lg font-semibold">Interested in</h2>
-              <p className="text-sm text-gray-500">No interests shared yet.</p>
+              <p className="text-sm text-gray-500">{(ownProfile ? ownData?.interests : publicData?.interests) || 'No interests shared yet.'}</p>
             </section>
 
             <section className="space-y-3">

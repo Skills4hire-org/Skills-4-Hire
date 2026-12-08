@@ -58,7 +58,7 @@ export default function Services() {
   }
 
   return (
-    <div className="space-y-2 pt-1 md:space-y-6 lg:ml-17 max-[1023px]:min-[768px]:ml-17">
+    <div className="space-y-0 pt-0 md:space-y-2 lg:ml-17 max-[1023px]:min-[768px]:ml-17">
       <Container className="bg-white p-0">
         <ProfessionalSectionTabs />
       </Container>

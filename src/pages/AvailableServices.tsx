@@ -16,7 +16,7 @@ function CategoryGrid({ categories }: { categories: ServiceCategory[] }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-4">
       {categories.map((cat: ServiceCategory) => (
-        <ServiceCategoryCard key={cat.id} {...cat} />
+        <ServiceCategoryCard key={cat.id} {...cat} variant="tile" />
       ))}
     </div>
   )
@@ -26,7 +26,7 @@ function CategoryGrid({ categories }: { categories: ServiceCategory[] }) {
 
 export default function AvailableServices() {
   return (
-    <div className="space-y-2 md:space-y-6 lg:ml-17 md:ml-17">
+    <div className="space-y-0 md:space-y-2 lg:ml-17 md:ml-17">
       <HeaderWithBackNavigation title="Available services" />
       <Container>
         <div className="space-y-4 md:space-y-6">

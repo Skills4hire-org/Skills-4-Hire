@@ -9,10 +9,10 @@ import { useSelector } from 'react-redux'
 import type { RootState } from '@/store'
 import type { UserType } from '@/types/user.types'
 import { compressCloudinaryUrl } from '@/utils/imageTransform'
-import { Button } from '../ui/button'
 import { useState } from 'react'
 import Lightbox from 'yet-another-react-lightbox'
 import 'yet-another-react-lightbox/styles.css'
+import FollowProviderButton from './FollowProviderButton'
 
 export default function ServiceProviderOverview({
   profile,
@@ -38,27 +38,34 @@ export default function ServiceProviderOverview({
         <span className="absolute inset-0 bg-slate-950/35" aria-hidden="true" />
       </button>
       <Container className="border-b-8 relative">
-        <button
-          type="button"
-          aria-label="View profile picture"
-          onClick={() => setPreviewIndex(coverUrl ? 1 : 0)}
-          className="-mt-16 mb-1 block w-max rounded-full border-4 border-background md:-mt-20 md:mb-2"
-        >
-          <img
-            src={avatarUrl}
-            alt={profile?.user?.profile?.display_name}
-            className="aspect-square object-cover w-24 md:w-34 rounded-full"
-          />
-        </button>
-
-        {userType == 'customer' && !profile?.has_endorsed && (
-          <div className="flex justify-end md:justify-start bg-blue-400 absolute top-10 md:top-14 right-2 md:right-4 rounded-md p-2">
-            <EndorseDialog
-              provider_pk={profile?.provider_id}
-              name={profile?.user?.profile?.display_name}
+        <div className="flex items-end justify-between gap-2">
+          <button
+            type="button"
+            aria-label="View profile picture"
+            onClick={() => setPreviewIndex(coverUrl ? 1 : 0)}
+            className="-mt-20 mb-1 block w-max shrink-0 rounded-full border-4 border-background md:-mt-24 md:mb-2"
+          >
+            <img
+              src={avatarUrl}
+              alt={profile?.user?.profile?.display_name}
+              className="aspect-square object-cover w-20 md:w-28 rounded-full"
             />
-          </div>
-        )}
+          </button>
+
+          {userType == 'customer' && (
+            <div className="mb-1 flex shrink-0 items-center gap-2 md:mb-2">
+              <FollowProviderButton />
+              {!profile?.has_endorsed && (
+                <div className="flex justify-end rounded-md bg-blue-400 px-2.5 py-1 md:justify-start">
+                  <EndorseDialog
+                    provider_pk={profile?.provider_id}
+                    name={profile?.user?.profile?.display_name}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className=" pb-3 md:pb-4 text-start">
           <div className="space-y-0.5">
@@ -94,18 +101,6 @@ export default function ServiceProviderOverview({
                 {profile?.user?.profile?.country}
               </span>
             </p>
-            {userType === 'customer' && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled
-                title="Follow actions are not available until the follow API is enabled"
-                className="mt-3 rounded-full px-5"
-              >
-                + Follow
-              </Button>
-            )}
             {!profile?.avg_rating || !profile?.completed_bookings || (
               <div className="text-xs md:text-sm flex items-center justify-start gap-4 mt-1">
                 {!profile?.avg_rating || (

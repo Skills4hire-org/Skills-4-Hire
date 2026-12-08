@@ -10,7 +10,7 @@ import {
 import { Edit2 } from 'lucide-react'
 import AboutForm from '../form/AboutForm'
 
-export default function AboutDialog({ about }: { about: string | undefined }) {
+export default function AboutDialog({ about, interests }: { about: string | undefined; interests?: string }) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
@@ -27,7 +27,7 @@ export default function AboutDialog({ about }: { about: string | undefined }) {
             Let people know what you're about
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AboutForm setIsOpen={setIsOpen} about={about as string} />
+        <AboutForm setIsOpen={setIsOpen} about={about ?? ''} interests={interests} />
       </AlertDialogContent>
     </AlertDialog>
   )

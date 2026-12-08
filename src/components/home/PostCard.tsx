@@ -189,10 +189,10 @@ export default function PostCard({
         <div className="flex gap-2 md:gap-3">
           {profilePath ? (
             <Link to={profilePath} aria-label={`View ${user?.profile?.display_name ?? 'user'} profile`}>
-              <ProfileImage noStatus avatar={user?.profile?.avatar?.avatar} />
+              <ProfileImage noStatus size="size-10 md:size-11" avatar={user?.profile?.avatar?.avatar} />
             </Link>
           ) : (
-            <ProfileImage noStatus avatar={user?.profile?.avatar?.avatar} />
+            <ProfileImage noStatus size="size-10 md:size-11" avatar={user?.profile?.avatar?.avatar} />
           )}
 
           <div className="min-w-0 space-y-0.5">

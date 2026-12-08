@@ -2,7 +2,7 @@ import Container from '@/components/global/Container'
 import Error from '@/components/global/Error'
 import Loading from '@/components/global/Loading'
 import HeaderWithBackNavigation from '@/components/header/HeaderWithBackNavigation'
-import ServiceProviderCard from '@/components/service-provider/ServiceProviderCard'
+import NetworkProfessionalCard from '@/components/service-provider/NetworkProfessionalCard'
 import { Input } from '@/components/ui/input'
 import { useFavourites } from '@/hooks/useFavourites'
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll'
@@ -42,13 +42,22 @@ export default function ServicesAroundYou() {
   } = useFavourites()
 
   const favourites: Favorite[] =
-    favoritesData?.pages.flatMap((page) => page.results) ?? []
-  const allFavourites = favourites?.flatMap((favourite) => favourite.providers)
-  const providersID = allFavourites?.map(({ provider_id }) => provider_id)
-  const favoriteID = favourites?.flatMap((favourite) => favourite.favourite_id)
+    favoritesData?.pages?.flatMap(
+      (page) => page?.data?.results ?? page?.results ?? [],
+    ) ?? []
+  const allFavourites =
+    favourites?.flatMap((favourite) => favourite?.providers ?? []) ?? []
+  const providersID =
+    allFavourites?.map((fav) => fav?.provider_id).filter(Boolean) ?? []
+  const favoriteID =
+    favourites
+      ?.flatMap((favourite) => favourite?.favourite_id ?? [])
+      .filter(Boolean) ?? []
 
   const professionals = (
-    data?.pages.flatMap((page) => page?.results ?? []) ?? []
+    data?.pages?.flatMap(
+      (page) => page?.data?.results ?? page?.results ?? [],
+    ) ?? []
   ).filter((professional) => {
     const query = locationFilter.trim().toLowerCase()
     if (!query) return true
@@ -131,15 +140,19 @@ export default function ServicesAroundYou() {
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 gap-4">
-                    {professionals?.map((professional) => (
-                      <ServiceProviderCard
-                        key={professional.provider_id}
-                        {...professional}
-                        providerIDs={providersID}
-                        favouriteID={favoriteID[0]}
-                      />
-                    ))}
+                  <div className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white px-4">
+                    {professionals?.map((professional) => {
+                      if (!professional?.provider_id) return null
+                      return (
+                        <NetworkProfessionalCard
+                          key={professional.provider_id}
+                          provider={professional}
+                          providerIDs={providersID}
+                          favouriteID={favoriteID[0]}
+                          showFollow={false}
+                        />
+                      )
+                    })}
                   </div>
                   <div ref={loadMoreRef} />
                   {isFetchingNextPage && (
