@@ -22,11 +22,11 @@ export default function MobileBookingsHeader() {
       <h1 className="font-bold text-lg text-foreground">Bookings</h1>
       {userType == 'customer' ? (
         <SidebarTrigger size="lg">
-          <ProfileImage size="size-10" avatar={avatar} />
+          <ProfileImage size="size-9" avatar={avatar} />
         </SidebarTrigger>
       ) : (
         <Link className="block -my-2" to="/professional/profile">
-          <ProfileImage size="size-10" is_active={is_active} avatar={avatar} />
+          <ProfileImage size="size-9" is_active={is_active} avatar={avatar} />
         </Link>
       )}
     </header>

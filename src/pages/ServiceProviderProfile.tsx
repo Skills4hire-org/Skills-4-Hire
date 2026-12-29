@@ -24,7 +24,7 @@ export default function ServiceProviderProfile() {
   const { data, isLoading, isError, refetch } = useProfileDetails({ id })
   const profile: Profile | undefined = data
 
-  const { userType }: { userType: UserType } = useSelector(
+  const { userType, user_data }: { userType: UserType; user_data: { user_id?: string } | null } = useSelector(
     (state: any) => state.userState,
   )
   const { data: providerData } = useAllProviders({
@@ -36,8 +36,8 @@ export default function ServiceProviderProfile() {
   const providers: Provider[] = useMemo(() => {
     const suggestions: Provider[] = providerData?.pages
       .flatMap((page) => page?.data?.results ?? page?.results ?? [])
-      .filter((provider) => provider.provider_id !== id) ?? []
-    const shuffled = [...suggestions]
+      .filter((provider) => provider.provider_id !== id && provider.user?.user_id !== user_data?.user_id) ?? []
+    const shuffled = [...new Map(suggestions.map((provider) => [provider.provider_id, provider])).values()]
     for (let index = shuffled.length - 1; index > 0; index -= 1) {
       const randomIndex = Math.floor(Math.random() * (index + 1))
       const current = shuffled[index]
@@ -45,7 +45,7 @@ export default function ServiceProviderProfile() {
       shuffled[randomIndex] = current
     }
     return shuffled.slice(0, 3)
-  }, [providerData, id])
+  }, [providerData, id, user_data?.user_id])
   const favorites = favoritesData?.pages.flatMap(
     (page) => page?.data?.results ?? page?.results ?? [],
   ) ?? []

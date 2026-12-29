@@ -9,10 +9,14 @@ import { useInfiniteScroll } from '@/hooks/useInfiniteScroll'
 import { useAllProviders } from '@/hooks/useUsers'
 import type { Favorite } from '@/types/favourites.type'
 import { Search } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { useSelector } from 'react-redux'
+import type { RootState } from '@/store'
+import type { Provider } from '@/types/user.types'
 import { Link } from 'react-router-dom'
 
 export default function ServicesAroundYou() {
+  const currentUserId = useSelector((state: RootState) => state.userState.user_data?.user_id)
   const [serviceFilter, setServiceFilter] = useState('')
   const [debouncedServiceFilter, setDebouncedServiceFilter] = useState('')
   const [locationFilter, setLocationFilter] = useState('')
@@ -54,18 +58,32 @@ export default function ServicesAroundYou() {
       ?.flatMap((favourite) => favourite?.favourite_id ?? [])
       .filter(Boolean) ?? []
 
-  const professionals = (
-    data?.pages?.flatMap(
+  const shuffledProfessionals = useMemo(() => {
+    const unique = new Map<string, Provider>()
+    for (const professional of data?.pages?.flatMap(
       (page) => page?.data?.results ?? page?.results ?? [],
-    ) ?? []
-  ).filter((professional) => {
+    ) ?? []) {
+      if (professional.provider_id && professional.user?.user_id !== currentUserId) {
+        unique.set(professional.provider_id, professional)
+      }
+    }
+    const shuffled = [...unique.values()]
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1))
+      ;[shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]]
+    }
+    return shuffled
+  }, [currentUserId, data])
+  const professionals = useMemo(() => {
     const query = locationFilter.trim().toLowerCase()
-    if (!query) return true
-    const profile = professional?.user?.profile
-    return [profile?.city, profile?.state, profile?.location]
-      .filter(Boolean)
-      .some((value) => value.toLowerCase().includes(query))
-  })
+    return shuffledProfessionals.filter((professional) => {
+      if (!query) return true
+      const profile = professional.user?.profile
+      return [profile?.city, profile?.state, profile?.location]
+        .filter(Boolean)
+        .some((value) => value.toLowerCase().includes(query))
+    })
+  }, [locationFilter, shuffledProfessionals])
 
   const loadMoreRef = useInfiniteScroll({
     hasNextPage,

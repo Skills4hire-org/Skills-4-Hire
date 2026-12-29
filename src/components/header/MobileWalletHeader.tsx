@@ -19,11 +19,11 @@ export default function MobileWalletHeader({ title }: { title?: string }) {
       <h1 className="font-bold text-lg">{title || 'Wallet'}</h1>
       {userType == 'customer' ? (
         <SidebarTrigger className="mr-1.5">
-          <ProfileImage size="size-10" is_active={is_active} avatar={avatar} />
+          <ProfileImage size="size-9" is_active={is_active} avatar={avatar} />
         </SidebarTrigger>
       ) : (
         <Link className="block -my-2" to="/professional/profile">
-          <ProfileImage size="size-10" is_active={is_active} avatar={avatar} />
+          <ProfileImage size="size-9" is_active={is_active} avatar={avatar} />
         </Link>
       )}
     </header>

@@ -1,9 +1,10 @@
 import { Badge } from '../ui/badge'
+import { MapPin } from 'lucide-react'
 import { currencyFormatter, formatSpaceToString } from '@/utils/format'
 import defaultImage from '../../assets/images/profile.jpg'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Briefcase } from 'lucide-react'
 import AddToFavoriteButton from '../buttons/AddToFavoriteButton'
+import HireNowButton from './HireNowButton'
 import type { Provider, UserType } from '@/types/user.types'
 import { useSelector } from 'react-redux'
 import { compressCloudinaryUrl } from '@/utils/imageTransform'
@@ -27,14 +28,7 @@ export default function ServiceProviderCard({
     <div className="relative w-full">
       {/* Top-right actions: Hire Now + Favorite (outside overflow-hidden) */}
       <div className="absolute top-35 md:top-3 lg:top-3 right-3 z-20 flex items-center gap-2">
-        <Link
-          to={`/${userType}/professionals/${provider_id}/booking`}
-          className="inline-flex items-center gap-1.5 bg-primary text-white text-xs font-semibold px-3 py-1.5 rounded-md shadow-sm hover:bg-primary/90 transition-colors"
-        >
-          <Briefcase className="w-3.5 h-3.5" />
-          Hire now
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+        <HireNowButton to={`/${userType}/professionals/${provider_id}/booking`} />
         <div className="bg-white/80 backdrop-blur-sm p-1.5 border border-slate-100 shadow-sm">
           <AddToFavoriteButton
             id={provider_id}
@@ -65,7 +59,7 @@ export default function ServiceProviderCard({
           <div className="-mt-10 lg:-mt-0 shrink-0 z-0">
             <Link
               to={`/${userType}/professionals/${provider_id}`}
-              className="w-20 h-20 rounded-full border-4 border-white lg:border-2 lg:border-slate-100 bg-white shadow-xl lg:shadow-sm overflow-hidden block"
+              className="w-16 h-16 rounded-full border-4 border-white lg:border-2 lg:border-slate-100 bg-white shadow-xl lg:shadow-sm overflow-hidden block"
             >
               <img
                 src={
@@ -105,6 +99,12 @@ export default function ServiceProviderCard({
                 {headline}
               </p>
             </Link>
+            {(user?.profile?.city || user?.profile?.state) && (
+              <p className="flex items-center gap-1 text-xs text-slate-500">
+                <MapPin className="size-3.5 shrink-0" />
+                {[user?.profile?.city, user?.profile?.state].filter(Boolean).join(', ')}
+              </p>
+            )}
           </div>
         </div>
 

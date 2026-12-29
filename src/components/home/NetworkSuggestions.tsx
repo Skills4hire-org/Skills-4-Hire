@@ -6,9 +6,10 @@ import { useHireRequests } from '@/hooks/usePosts'
 import type { RootState } from '@/store'
 import type { Provider } from '@/types/user.types'
 import type { Post } from '@/types/post.types'
+import { useMemo } from 'react'
 
 export default function NetworkSuggestions() {
-  const { userType } = useSelector((state: RootState) => state.userState)
+  const { userType, user_data } = useSelector((state: RootState) => state.userState)
   const isProfessional = userType === 'professional'
   const {
     data: providerData,
@@ -19,17 +20,36 @@ export default function NetworkSuggestions() {
     isLoading: customersLoading,
   } = useHireRequests({ enabled: isProfessional })
 
-  const providers: Provider[] =
-    providerData?.pages.flatMap((page) => page?.results ?? []).slice(0, 3) ?? []
+  const providers: Provider[] = useMemo(() => {
+    const unique = new Map<string, Provider>()
+    for (const provider of providerData?.pages.flatMap((page) => page?.results ?? []) ?? []) {
+      if (provider.provider_id && provider.user?.user_id !== user_data?.user_id) {
+        unique.set(provider.provider_id, provider)
+      }
+    }
+    const shuffled = [...unique.values()]
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1))
+      ;[shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]]
+    }
+    return shuffled.slice(0, 3)
+  }, [providerData, user_data?.user_id])
   const requestPosts: Post[] =
     hiringData?.pages.flatMap((page) => page?.results ?? []) ?? []
-  const customers = Array.from(
-    new Map(
-      requestPosts
-        .filter((post) => post.user?.is_customer && post.user.user_id)
-        .map((post) => [post.user!.user_id, post]),
-    ).values(),
-  ).slice(0, 3)
+  const customers = useMemo(() => {
+    const unique = new Map<string, Post>()
+    for (const post of requestPosts) {
+      if (post.user?.is_customer && post.user.user_id && post.user.user_id !== user_data?.user_id) {
+        unique.set(post.user.user_id, post)
+      }
+    }
+    const shuffled = [...unique.values()]
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1))
+      ;[shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]]
+    }
+    return shuffled.slice(0, 3)
+  }, [requestPosts, user_data?.user_id])
 
   const isLoading = isProfessional ? customersLoading : providersLoading
   if (isLoading || (!isProfessional && userType !== 'customer')) return null
@@ -128,6 +148,11 @@ export default function NetworkSuggestions() {
                     .filter(Boolean)
                     .join(', ')}
                 </p>
+                {provider.headline && (
+                  <p className="line-clamp-2 text-sm text-gray-600">
+                    {provider.headline}
+                  </p>
+                )}
               </div>
               <button
                 type="button"

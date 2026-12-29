@@ -10,8 +10,10 @@ import type { RootState } from '@/store'
 import type { Provider, UserType } from '@/types/user.types'
 import type { Post } from '@/types/post.types'
 import NetworkProfessionalCard from '@/components/service-provider/NetworkProfessionalCard'
+import { useMemo } from 'react'
 
 function SuggestedProfessionals() {
+  const { user_data } = useSelector((state: RootState) => state.userState)
   const {
     data: providersData,
     isLoading,
@@ -19,9 +21,20 @@ function SuggestedProfessionals() {
     refetch,
   } = useAllProviders({})
 
-  const providers: Provider[] =
-    providersData?.pages.flatMap((page) => page?.results ?? []) ?? []
-  const suggestedProfessionals = providers.slice(0, 3)
+  const suggestedProfessionals: Provider[] = useMemo(() => {
+    const unique = new Map<string, Provider>()
+    for (const provider of providersData?.pages.flatMap((page) => page?.results ?? []) ?? []) {
+      if (provider.provider_id && provider.user?.user_id !== user_data?.user_id) {
+        unique.set(provider.provider_id, provider)
+      }
+    }
+    const shuffled = [...unique.values()]
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1))
+      ;[shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]]
+    }
+    return shuffled.slice(0, 5)
+  }, [providersData, user_data?.user_id])
 
   return (
     <>

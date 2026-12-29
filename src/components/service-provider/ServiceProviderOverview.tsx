@@ -53,7 +53,7 @@ export default function ServiceProviderOverview({
           </button>
 
           {userType == 'customer' && (
-            <div className="mb-1 flex shrink-0 items-center gap-2 md:mb-2">
+            <div className="mb-1 flex shrink-0 items-center gap-2 self-end pt-2 md:mb-2">
               <FollowProviderButton />
               {!profile?.has_endorsed && (
                 <div className="flex justify-end rounded-md bg-blue-400 px-2.5 py-1 md:justify-start">
@@ -67,13 +67,13 @@ export default function ServiceProviderOverview({
           )}
         </div>
 
-        <div className=" pb-3 md:pb-4 text-start">
+        <div className="pb-3 text-start md:pb-4">
           <div className="space-y-0.5">
-            <div className="flex items-center gap-4 ">
-              <h1 className="font-semibold text-lg md:text-xl">
+            <div className="flex min-w-0 flex-col items-start gap-0.5">
+              <h1 className="max-w-full break-words font-semibold text-lg md:text-xl">
                 {profile?.user?.profile?.display_name}
               </h1>
-              <span className="text-base md:text-lg capitalize text-primary font-medium block">
+              <span className="max-w-full break-words text-sm font-medium capitalize text-primary md:text-base">
                 {formatSpaceToString(profile?.professional_title)}
               </span>
             </div>

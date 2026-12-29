@@ -25,7 +25,7 @@ export default function MobileServicesOverviewHeader() {
         {userType == 'customer' ? (
           <SidebarTrigger className="ml-1.5">
             <ProfileImage
-              size="size-10"
+              size="size-9"
               is_active={is_active}
               avatar={avatar}
             />
@@ -33,7 +33,7 @@ export default function MobileServicesOverviewHeader() {
         ) : (
           <Link className="block -my-2" to="/professional/profile">
             <ProfileImage
-              size="size-10"
+              size="size-9"
               is_active={is_active}
               avatar={avatar}
             />

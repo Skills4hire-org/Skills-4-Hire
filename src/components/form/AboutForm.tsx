@@ -65,16 +65,16 @@ export default function AboutForm({
       )}
       <div className="ml-auto w-max flex items-center gap-2">
         <Button
-          variant="destructive"
+          variant="outline"
           className=""
           onClick={() => setIsOpen(false)}
           type="button"
         >
-          Close
+          Cancel
         </Button>
         <FormSubmitButton
-          texting="updating"
-          text="update"
+          texting="Saving"
+          text="Save"
           submitting={isPending}
           disabled={!formData.about.trim() && (interests === undefined || !formData.interests.trim())}
           className="capitalize w-20"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useParams, Link, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import MessageBubble from './MessageBubble'
@@ -143,16 +143,8 @@ export default function ChatWindow() {
     markConversationAsReadInCache(conversation_id)
   }, [conversation_id])
 
-  const [isReceiverOnline, setIsReceiverOnline] = useState(false)
-
   const handleSocketMessage = useCallback(
     (data: any) => {
-      if (data.event === 'online') {
-        if (data.user_data.user_id === receiver?.participant_two?.user_id) {
-          setIsReceiverOnline(data.is_online)
-        }
-        return
-      }
       if (data.event === 'message' && data.message) {
         const incomingMessage: Message = data.message
 
@@ -161,7 +153,7 @@ export default function ChatWindow() {
         updateConversationList(incomingMessage, conversation_id!)
       }
     },
-    [conversation_id, receiver],
+    [conversation_id],
   )
 
   const { sendSocketMessage } = useChatSocket(
@@ -283,11 +275,6 @@ export default function ChatWindow() {
                   <h2 className="font-semibold text-lg">
                     {receiver?.participant_two?.profile?.display_name}
                   </h2>
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      isReceiverOnline ? 'bg-green-500' : 'bg-gray-400'
-                    }`}
-                  />
                 </Link>
               ) : (
                 <div className="flex items-center gap-2">
@@ -300,11 +287,6 @@ export default function ChatWindow() {
                   <h2 className="font-semibold text-lg">
                     {receiver?.participant_two?.profile?.display_name}
                   </h2>
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      isReceiverOnline ? 'bg-green-500' : 'bg-gray-400'
-                    }`}
-                  />
                 </div>
               )}
             </div>

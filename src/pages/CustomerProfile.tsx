@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { MapPin, MessageCircle, UserRound } from 'lucide-react'
 import { useSelector } from 'react-redux'
@@ -16,6 +16,8 @@ import AboutDialog from '@/components/profile/AboutDialog'
 import type { Post } from '@/types/post.types'
 import type { UserType } from '@/types/user.types'
 import { currencyFormatter } from '@/utils/format'
+import Lightbox from 'yet-another-react-lightbox'
+import 'yet-another-react-lightbox/styles.css'
 
 export default function CustomerProfile() {
   const { id: routeId } = useParams()
@@ -27,9 +29,19 @@ export default function CustomerProfile() {
   const { data: publicData, isLoading: publicProfileLoading } = useUserProfile({ id: ownProfile ? undefined : id })
   const { data, isLoading, isError, refetch } = useUserPosts({ id })
   const { mutate: createConversation, isPending } = useCreateConversation()
-  const posts: Post[] = data?.pages.flatMap((page) => page?.results ?? []) ?? []
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null)
+  const posts: Post[] = useMemo(
+    () => data?.pages.flatMap((page) => page?.results ?? []) ?? [],
+    [data],
+  )
   const profilePost = posts.find((post) => post.user?.user_id === id) ?? posts[0]
   const customer = ownProfile ? ownData?.user : publicData?.user ?? profilePost?.user
+  const photoSlides = [
+    customer?.profile?.cover_photo?.image_url,
+    customer?.profile?.avatar?.avatar,
+  ].filter((src): src is string => Boolean(src)).map((src) => ({ src }))
+  const hasCoverPhoto = Boolean(customer?.profile?.cover_photo?.image_url)
+  const hasProfilePhoto = Boolean(customer?.profile?.avatar?.avatar)
   const name = customer?.profile?.display_name || `${customer?.first_name ?? ''} ${customer?.last_name ?? ''}`.trim() || 'Customer'
   const location = [customer?.profile?.city, customer?.profile?.state].filter(Boolean).join(', ')
   const hireRequests = useMemo(() => posts.filter((post) => post.post_type === 'JOB'), [posts])
@@ -60,8 +72,30 @@ export default function CustomerProfile() {
           </div>
         ) : (
           <div className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 md:p-7">
+            {customer.profile?.cover_photo?.image_url && (
+              <button
+                type="button"
+                aria-label="View cover photo"
+                onClick={() => setPreviewIndex(0)}
+                className="-mx-5 -mt-5 block h-28 w-[calc(100%+2.5rem)] overflow-hidden rounded-t-xl bg-gray-100 focus-visible:outline-2 focus-visible:outline-primary md:-mx-7 md:-mt-7 md:h-36 md:w-[calc(100%+3.5rem)]"
+              >
+                <img
+                  src={customer.profile.cover_photo.image_url}
+                  alt="Customer cover"
+                  className="size-full object-cover"
+                />
+              </button>
+            )}
             <div className="flex items-center gap-4">
-              <ProfileImage noStatus size="size-20" avatar={customer.profile?.avatar?.avatar} />
+              <button
+                type="button"
+                aria-label="View profile picture"
+                onClick={() => setPreviewIndex(hasCoverPhoto ? 1 : 0)}
+                disabled={!hasProfilePhoto}
+                className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <ProfileImage noStatus size="size-16 md:size-18" avatar={customer.profile?.avatar?.avatar} />
+              </button>
               <div className="min-w-0 flex-1">
                 <h1 className="text-xl font-bold text-gray-950 md:text-2xl">{name}</h1>
                 <span className="mt-1 inline-flex rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">Customer</span>
@@ -69,14 +103,19 @@ export default function CustomerProfile() {
               </div>
             </div>
 
-            <section className={`relative space-y-2 ${ownProfile ? 'pr-10' : ''}`}>
-              <h2 className="text-lg font-semibold">About</h2>
+            <section className="relative space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold">About</h2>
+                {ownProfile && <AboutDialog about={ownData?.overview ?? ''} interests={ownData?.interests ?? ''} section="About" />}
+              </div>
               <p className="text-gray-600">{(ownProfile ? ownData?.overview : publicData?.overview) || 'This customer has not added an about section yet.'}</p>
-              {ownProfile && <AboutDialog about={ownData?.overview ?? ''} interests={ownData?.interests ?? ''} />}
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-lg font-semibold">Interested in</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold">Interested in</h2>
+                {ownProfile && <AboutDialog about={ownData?.overview ?? ''} interests={ownData?.interests ?? ''} section="Interests" />}
+              </div>
               <p className="text-sm text-gray-500">{(ownProfile ? ownData?.interests : publicData?.interests) || 'No interests shared yet.'}</p>
             </section>
 
@@ -119,6 +158,12 @@ export default function CustomerProfile() {
           </div>
         )}
       </Container>
+      <Lightbox
+        open={previewIndex !== null}
+        close={() => setPreviewIndex(null)}
+        index={previewIndex ?? 0}
+        slides={photoSlides}
+      />
     </div>
   )
 }

@@ -25,7 +25,7 @@ export default function MobileWithAvatarAndDesktopHeader({
       </button>
       <h1 className="font-bold text-lg md:text-2xl md:text-start">{title}</h1>
       <SidebarTrigger size="lg" className="md:hidden">
-        <ProfileImage size="size-10" is_active={is_active} avatar={avatar} />
+        <ProfileImage size="size-9" is_active={is_active} avatar={avatar} />
       </SidebarTrigger>
     </header>
   )

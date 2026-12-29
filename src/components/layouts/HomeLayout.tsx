@@ -8,16 +8,16 @@ import CustomerDesktopRightSidebar from '../sidebars/CustomerDesktopRightSidebar
 export default function HomeLayout() {
   return (
     <>
-      <Container className="bg-white shadow-sm max-[1023px]:min-[768px]:ml-17">
+      <Container className="bg-white shadow-sm">
         <DesktopHomeHeader />
         <MobileHomeHeader />
       </Container>
-      <div className="flex max-w-6xl max-[1023px]:min-[768px]:w-135 max-[1023px]:min-[768px]:ml-17 xl:max-w-7xl mx-auto sm:px-4 lg:px-0 lg:mt-0 md:mt-0">
-        <main className="lg:w-[70%] lg:ml-17 w-full space-y-0 md:space-y-4 lg:mt-2 bg-gray-200 lg:bg-gray-100 md:bg-gray-100">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-3 px-0 sm:px-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-4 lg:px-5">
+        <main className="min-w-0 space-y-0 bg-gray-100 md:space-y-3 lg:mt-1">
           <HomeNavbar />
           <Outlet />
         </main>
-        <aside className="hidden lg:block lg:w-[30%] bg-white rounded-l-lg h-max mt-0">
+        <aside className="hidden min-w-0 rounded-lg bg-white lg:mt-1 lg:block">
           <CustomerDesktopRightSidebar />
         </aside>
       </div>

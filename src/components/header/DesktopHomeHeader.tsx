@@ -22,7 +22,7 @@ export default function DesktopHomeHeader() {
   const { count: unreadMessageCount } = useUnreadMessageCount()
   const navigate = useNavigate()
   return (
-    <header className="hidden md:block py-2">
+    <header className="hidden py-1 md:block">
       <div className="flex items-center justify-end gap-3">
           <button
             type="button"
@@ -41,7 +41,7 @@ export default function DesktopHomeHeader() {
 
           <Link to={`/${userType}/profile`} className="flex items-center gap-2">
             <ProfileImage
-              size="size-9"
+              size="size-8"
               avatar={avatar}
             />
             <h1 className="text-sm font-semibold capitalize">

@@ -13,6 +13,7 @@ import type { Favorite } from '@/types/favourites.type'
 import { vocationalCategories, digitalCategories } from '@/data/staticServices'
 import ProfessionalSectionTabs from '@/components/global/ProfessionalSectionTabs'
 import ServiceCategoryCard from '@/components/services/ServiceCategoryCard'
+import { useMemo } from 'react'
 
 // Show a mixed preview: first 3 vocational + first 3 digital
 const previewCategories = [
@@ -48,10 +49,20 @@ export default function Services() {
       ?.flatMap((favourite) => favourite?.favourite_id ?? [])
       .filter(Boolean) ?? []
 
-  const professionals: Provider[] =
-    providers?.pages?.flatMap(
+  const professionals: Provider[] = useMemo(() => {
+    const unique = new Map<string, Provider>()
+    for (const provider of providers?.pages?.flatMap(
       (page) => page?.data?.results ?? page?.results ?? [],
-    ) ?? []
+    ) ?? []) {
+      if (provider.provider_id) unique.set(provider.provider_id, provider)
+    }
+    const shuffled = [...unique.values()]
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1))
+      ;[shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]]
+    }
+    return shuffled
+  }, [providers])
 
   const handleProviderFetchingError = () => {
     refetchProviders()

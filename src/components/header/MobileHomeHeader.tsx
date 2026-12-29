@@ -23,9 +23,9 @@ export default function MobileHomeHeader() {
   const { count: unreadCount } = useUnreadNotificationCount()
   return (
     <header className="w-full pb-0 md:hidden">
-      <div className="flex items-center justify-between gap-4 py-2">
+      <div className="flex items-center justify-between gap-3 py-1">
         <Logo size="h-[30px] w-auto" />
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label="Search"
@@ -43,11 +43,11 @@ export default function MobileHomeHeader() {
           </Link>
           {userType === 'customer' ? (
             <SidebarTrigger className="mr-1.5 size-9">
-              <ProfileImage size="size-9" avatar={avatar} />
+              <ProfileImage size="size-8" avatar={avatar} />
             </SidebarTrigger>
           ) : (
             <Link to="/professional/profile" aria-label="Open profile">
-              <ProfileImage size="size-9" avatar={avatar} />
+              <ProfileImage size="size-8" avatar={avatar} />
             </Link>
           )}
         </div>

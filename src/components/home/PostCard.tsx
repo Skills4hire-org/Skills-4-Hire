@@ -3,12 +3,10 @@ import {
   MessageCircle,
   BarChart2,
   MapPin,
-  Briefcase,
   MoreVertical,
   Pencil,
   Trash2,
   Send,
-  ArrowRight,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import ProfileImage from '@/components/global/ProfileImage'
@@ -48,6 +46,7 @@ import {
 import { useEffect, useRef } from 'react'
 import { formatLinks } from '@/utils/linkify'
 import ShareDialog from './ShareDialog'
+import HireNowButton from '@/components/service-provider/HireNowButton'
 
 export default function PostCard({
   post_id,
@@ -219,11 +218,6 @@ export default function PostCard({
                 </button>
               )}
             </div>
-            {provider_headline && (
-              <p className="line-clamp-1 text-xs text-gray-600 md:text-sm">
-                {provider_headline}
-              </p>
-            )}
             <div className="flex flex-wrap items-center gap-1 text-xs text-gray-500">
               {provider_service && (
                 <span className="capitalize">
@@ -237,6 +231,11 @@ export default function PostCard({
                 <span>{formatCommentTime(created_at)}</span>
               )}
             </div>
+            {provider_headline && (
+              <p className="line-clamp-2 text-xs text-gray-600 md:text-sm">
+                {provider_headline}
+              </p>
+            )}
             {(user?.profile?.city || user?.profile?.state) && (
               <p className="inline-flex items-center gap-1 text-xs text-gray-500">
                 <MapPin size={12} />
@@ -276,12 +275,7 @@ export default function PostCard({
           </DropdownMenu>
         )}
         {!isOwner && userType === 'customer' && provider_id && (
-          <Link
-            to={`/customer/professionals/${provider_id}/booking`}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-primary/90 md:text-sm"
-          >
-            <Briefcase className="size-3.5" /> Hire now <ArrowRight className="size-3.5" />
-          </Link>
+          <HireNowButton to={`/customer/professionals/${provider_id}/booking`} />
         )}
       </div>
       <div>

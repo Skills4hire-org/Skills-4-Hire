@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search, UserRound } from 'lucide-react'
 import Container from '@/components/global/Container'
@@ -20,7 +20,7 @@ type NetworkList = 'discover' | 'following' | 'followers'
 type NetworkCategory = 'all' | 'professionals' | 'customers'
 
 export default function Network() {
-  const { userType }: { userType: UserType } = useSelector((state: any) => state.userState)
+  const { userType, user_data }: { userType: UserType; user_data?: { user_id?: string } | null } = useSelector((state: any) => state.userState)
   const basePath = userType === 'customer' ? '/customer' : '/professional'
   const [searchParams, setSearchParams] = useSearchParams()
   const [activeList, setActiveList] = useState<NetworkList>(() => {
@@ -40,30 +40,51 @@ export default function Network() {
     isFetchNextPageError,
   } = useAllProviders({ search: search.trim() || undefined })
 
-  const providers: Provider[] =
-    data?.pages.flatMap((page) => page?.results ?? []) ?? []
+  const providers: Provider[] = useMemo(() => {
+    const unique = new Map<string, Provider>()
+    for (const provider of data?.pages.flatMap((page) => page?.results ?? []) ?? []) {
+      if (provider.provider_id && provider.user?.user_id !== user_data?.user_id) {
+        unique.set(provider.provider_id, provider)
+      }
+    }
+    const shuffled = [...unique.values()]
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1))
+      ;[shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]]
+    }
+    return shuffled
+  }, [data, user_data?.user_id])
   const {
     data: hiringData,
     isLoading: customersLoading,
     isError: customersError,
     refetch: refetchCustomers,
   } = useHireRequests({})
-  const customerPosts: Post[] =
-    hiringData?.pages.flatMap((page) => page?.results ?? []) ?? []
-  const customerPostByUser = new Map<string, Post>()
-  customerPosts.forEach((post) => {
-    if (post.user?.is_customer && post.user.user_id) {
-      customerPostByUser.set(post.user.user_id, post)
+  const customerPosts: Post[] = useMemo(
+    () => hiringData?.pages.flatMap((page) => page?.results ?? []) ?? [],
+    [hiringData],
+  )
+  const customers = useMemo(() => {
+    const unique = new Map<string, Post>()
+    for (const post of customerPosts) {
+      if (post.user?.is_customer && post.user.user_id && post.user.user_id !== user_data?.user_id) {
+        unique.set(post.user.user_id, post)
+      }
     }
-  })
-  const customers = [...customerPostByUser.values()].filter((post) => {
-    const profile = post.user?.profile
     const term = search.trim().toLowerCase()
-    return !term ||
-      [profile?.display_name, profile?.city, profile?.state, post.post_content]
-        .filter(Boolean)
-        .some((value) => value?.toLowerCase().includes(term))
-  })
+    const filtered = [...unique.values()].filter((post) => {
+      const profile = post.user?.profile
+      return !term ||
+        [profile?.display_name, profile?.city, profile?.state, post.post_content]
+          .filter(Boolean)
+          .some((value) => value?.toLowerCase().includes(term))
+    })
+    for (let index = filtered.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1))
+      ;[filtered[index], filtered[other]] = [filtered[other], filtered[index]]
+    }
+    return filtered
+  }, [customerPosts, search, user_data?.user_id])
   const loadMoreRef = useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
@@ -106,19 +127,18 @@ export default function Network() {
     <div className="space-y-4 pb-6 md:space-y-6 max-[1023px]:min-[768px]:ml-17 lg:ml-[4.2rem]">
       <Container>
         <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <ProfessionalSectionTabs />
+          <div className="px-4 pt-3 md:px-6 md:pt-4">
+            <h1 className="text-xl font-bold text-gray-950 md:text-2xl">
+              {userType === 'customer' ? 'Network' : 'My Network'}
+            </h1>
+            <p className="mt-1 text-sm text-gray-600">
+              {userType === 'customer'
+                ? 'Discover skilled professionals and grow your network.'
+                : 'Build your network. Discover skilled professionals and create opportunities.'}
+            </p>
+          </div>
 
-          {userType !== 'customer' && (
-            <div className="px-4 pt-4 md:px-6 md:pt-5">
-              <h1 className="text-2xl font-bold text-gray-950 md:text-3xl">
-                My Network
-              </h1>
-              <p className="mt-1 text-sm text-gray-600 md:text-base">
-                Build your network. Discover skilled professionals and create
-                opportunities.
-              </p>
-            </div>
-          )}
+          <ProfessionalSectionTabs />
 
           <div className="grid grid-cols-2 gap-3 px-4 py-4 md:px-6">
             <button
@@ -256,12 +276,16 @@ export default function Network() {
                         key={customer?.user_id}
                         className="rounded-lg border border-gray-200 py-4 sm:px-3"
                       >
-                        <div className="flex items-center gap-3">
-                          <Link to={`${basePath}/customers/${customer?.user_id}`} aria-label={`View ${customerName}'s profile`} className="shrink-0">
+                        <Link
+                          to={`${basePath}/customers/${customer?.user_id}`}
+                          aria-label={`View ${customerName}'s profile`}
+                          className="flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-primary"
+                        >
+                          <span className="shrink-0">
                             <ProfileImage noStatus size="size-14" avatar={customer?.profile?.avatar?.avatar} />
-                          </Link>
-                          <div className="min-w-0 flex-1">
-                            <Link to={`${basePath}/customers/${customer?.user_id}`} className="truncate font-semibold text-gray-950 hover:text-primary">{customerName}</Link>
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-semibold text-gray-950 hover:text-primary">{customerName}</span>
                             <p className="text-sm text-gray-600">
                               {[customer?.profile?.city, customer?.profile?.state]
                                 .filter(Boolean)
@@ -270,8 +294,8 @@ export default function Network() {
                             <span className="mt-1 inline-flex rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
                               Customer
                             </span>
-                          </div>
-                        </div>
+                          </span>
+                        </Link>
                         {post.post_content && (
                           <p className="mt-3 line-clamp-2 text-sm text-gray-700">
                             {post.post_content}
