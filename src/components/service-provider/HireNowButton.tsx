@@ -11,7 +11,7 @@ export default function HireNowButton({
   return (
     <Link
       to={to}
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 md:text-sm ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-600 transition-colors hover:bg-primary/90 md:text-sm ${className}`}
     >
       <Briefcase className="size-3.5" />
       Hire now
